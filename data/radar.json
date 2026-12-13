@@ -3799,9 +3799,39 @@
       "date": "2026-11-15",
       "title": "День открытых дверей",
       "url": "https://pgups.ru/applicants/open-days/"
+    },
+    "8ff112048351aee0": {
+      "faculty": null,
+      "programs": null,
+      "level": null,
+      "time": null,
+      "end": null,
+      "endTime": null,
+      "format": null,
+      "address": null,
+      "description": "Год определён по декабрьскому анонсу следующей встречи в этом учебном году и упоминанию приёмной кампании. Время уточняйте у вуза.",
+      "registration": "https://sut.ru/education/dovuzovskaya-podgotovka/dni-otkritih-dverey?utm=source",
+      "stream": null,
+      "category": "День открытых дверей",
+      "id": "8ff112048351aee0",
+      "university": "sut",
+      "name": "СПбГУТ",
+      "timezone": "Europe/Moscow",
+      "first": "2026-12-13T22:00:46+03:00",
+      "last": "2026-12-13T22:00:46+03:00",
+      "changed": "2026-12-13T22:00:46+03:00",
+      "status": "Предстоящее",
+      "date": "2027-01-22",
+      "title": "День открытых дверей",
+      "url": "https://priem.sut.ru/bonchnews/abitur/08-12-2026-v-spbgut-proshel-den-otkritih-dverey"
     }
   },
   "history": [
+    {
+      "id": "8ff112048351aee0",
+      "at": "2026-12-13T22:00:46+03:00",
+      "diff": {}
+    },
     {
       "id": "c75386257a69f49a",
       "at": "2026-12-13T21:50:39+03:00",
@@ -4778,6 +4808,16 @@
       "error": "",
       "last": "2026-12-13T21:56:05+03:00",
       "new": 0,
+      "changed": 0
+    },
+    "sut": {
+      "status": "Требует проверки",
+      "count": 1,
+      "notices": [],
+      "baseline": 1,
+      "error": "Анонс проверен вручную. Автосбор ещё не подтверждён.",
+      "last": null,
+      "new": 1,
       "changed": 0
     }
   },

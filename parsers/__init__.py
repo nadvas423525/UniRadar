@@ -513,3 +513,61 @@ def ume(s, url):
 adapters.update(
     {f.__name__: f for f in (spbpu, herzen, pgups, sutd, ranepa, guga, ume)}
 )
+
+
+def sut_article(page, url):
+    body = page.select_one(".vt4")
+    if not body:
+        return
+    info = txt(body)
+    published = page.select_one(".vt291")
+    stamp = dates(txt(published))[0] if published else None
+    pattern = (
+        r"день открытых дверей\s+(?:состоится|пройд[её]т)\s+(\d{1,2}\s+(?:"
+        + "|".join(months)
+        + r")(?:\s+20\d\d)?)(?:\s+(?:года\s+)?в\s+(\d{1,2}:\d{2}))?"
+    )
+    m = re.search(pattern, info, re.I)
+    if not m:
+        return
+    day = m[1]
+    description = None
+    if not dates(day)[0]:
+        # Only infer January for an explicitly upcoming event in this school year.
+        context = info[max(0, m.start() - 120) : m.start()].lower()
+        if (
+            stamp
+            and stamp[5:7] == "12"
+            and day.lower().endswith("января")
+            and "следующий" in context
+            and "в этом учебном году" in context
+            and re.search(
+                r"поступлению в " + str(int(stamp[:4]) + 1) + r" году", info, re.I
+            )
+        ):
+            day += " " + str(int(stamp[:4]) + 1)
+            description = "Год определён по декабрьскому анонсу следующей встречи в этом учебном году и упоминанию приёмной кампании. Время уточняйте у вуза."
+        else:
+            yield notice(D, day, url)
+            return
+    yield event(
+        day,
+        D,
+        url=url,
+        time=clock(m[2] or ""),
+        description=description,
+        registration=registration(body),
+    )
+
+
+def sut(s, url):
+    articles = []
+    for a in s.select('a[href^="/bonchnews/"]'):
+        title = a.select_one(".bltext") or a
+        if "открытых дверей" in txt(title).lower():
+            articles.append(urljoin(url, a["href"]))
+    for article in list(dict.fromkeys(articles))[:4]:
+        yield from sut_article(fetch(article), article)
+
+
+adapters["sut"] = sut

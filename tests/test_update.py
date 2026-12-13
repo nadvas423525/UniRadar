@@ -208,3 +208,38 @@ def test_new_post_reschedule_and_repeat(monkeypatch):
     assert any(
         h["diff"].get("date") == ["2027-01-28", "2027-01-29"] for h in db["history"]
     )
+
+
+def test_sut(monkeypatch):
+    import parsers
+
+    page = BeautifulSoup(
+        '<a href="/bonchnews/abitur/report"><span class="date">8 декабря 2026</span><span class="bltext">В СПбГУТ прошел День открытых дверей</span></a>',
+        "html.parser",
+    )
+
+    def parse(text):
+        article = BeautifulSoup(
+            '<span class="vt291">8 декабря 2026</span><div class="vt4">'
+            + text
+            + "</div>",
+            "html.parser",
+        )
+        monkeypatch.setattr(parsers, "fetch", lambda url: article)
+        return list(sut(page, "https://priem.sut.ru/"))
+
+    assert not parse("В СПбГУТ прошел День открытых дверей")
+    assert (
+        parse("День открытых дверей состоится 22 января.")[0]["unconfirmed"]
+        == "22 января"
+    )
+    assert (
+        parse(
+            "Следующий, заключительный в этом учебном году, общеуниверситетский День открытых дверей состоится 22 января. Информация по поступлению в 2027 году."
+        )[0]["date"]
+        == "2027-01-22"
+    )
+    assert (
+        parse("День открытых дверей пройдёт 24 января 2027 года в 16:00")[0]["time"]
+        == "16:00"
+    )

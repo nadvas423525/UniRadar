@@ -76,10 +76,9 @@
     "name": "СПбГУТ",
     "full": "Санкт-Петербургский государственный университет телекоммуникаций им. проф. М. А. Бонч-Бруевича",
     "site": "https://www.sut.ru/",
-    "source": "",
-    "adapter": "",
-    "admission": "",
-    "reason": "Сайт СПбГУТ вернул 403, правила автосбора недоступны"
+    "source": "https://priem.sut.ru/",
+    "adapter": "sut",
+    "admission": "https://priem.sut.ru/"
   },
   {
     "id": "bstu",
