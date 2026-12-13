@@ -41,3 +41,9 @@ def test_merge():
     assert "date" in db["history"][0]["diff"]
     run([dict(e, title="Встреча отменена")])
     assert list(db["events"].values())[0]["status"] == "Отменено"
+
+
+def test_guap():
+    html = '<article><p class="h6">Институт</p><time datetime="2027-01-22"></time><p class="text-muted mb-4">16:00 МСК · Очно</p><p class="text-break">Адрес</p><p class="text-body">Бакалавриат</p></article>'
+    row = next(guap(BeautifulSoup(html, "html.parser"), ""))
+    assert row["time"] == "16:00" and row["faculty"] == "Институт"

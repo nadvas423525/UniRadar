@@ -158,13 +158,22 @@ function App({ db, us }: { db: Radar; us: University[] }) {
       status:
         (e.end || e.date) < today && e.status !== "Отменено"
           ? "Завершено"
-          : e.status,
+          : e.status === "Предстоящее" &&
+              e.date === today &&
+              e.time &&
+              Date.parse(e.date + "T" + e.time + ":00+03:00") <= now
+            ? e.endTime &&
+              Date.parse(e.date + "T" + e.endTime + ":00+03:00") <= now
+              ? "Завершено"
+              : "Время начала прошло"
+            : e.status,
     }))
     .sort((a, b) =>
       (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")),
     );
   const future = all.filter(
-      (e) => !["Завершено", "Отменено"].includes(e.status),
+      (e) =>
+        !["Завершено", "Отменено", "Время начала прошло"].includes(e.status),
     ),
     week = future.filter((e) => e.date < add(today, 7)),
     recent = future.filter((e) => now - Date.parse(e.first) < 86400000);
@@ -241,7 +250,10 @@ function App({ db, us }: { db: Radar; us: University[] }) {
   const links = (e: E) => (
     <div className="row">
       {source(e)}
-      {e.registration && <a href={e.registration}>Регистрация ↗</a>}
+      {e.registration &&
+        !["Отменено", "Завершено", "Время начала прошло"].includes(
+          e.status,
+        ) && <a href={e.registration}>Регистрация ↗</a>}
       {e.stream && <a href={e.stream}>Трансляция ↗</a>}
     </div>
   );
@@ -264,10 +276,16 @@ function App({ db, us }: { db: Radar; us: University[] }) {
               <div className="date">
                 {e.date.slice(-2)}
                 <small>{human(e.date).split(" ")[1].slice(0, 3)}</small>
+                {e.date.slice(0, 4) !== today.slice(0, 4) && (
+                  <small>{e.date.slice(0, 4)}</small>
+                )}
               </div>
               <div className="grow">
                 <div className="row">
                   <strong>{e.name}</strong>
+                  {db.reports[e.university]?.status !== "Работает" && (
+                    <small className="warn">Проверьте источник</small>
+                  )}
                   {e.format && (
                     <em className={e.format === "Онлайн" ? "purple" : ""}>
                       {e.format}
@@ -291,7 +309,9 @@ function App({ db, us }: { db: Radar; us: University[] }) {
                   <>
                     <small className="row">
                       <Clock />
-                      {e.time || "Время уточняется"}
+                      {e.time
+                        ? e.time + (e.endTime ? " – " + e.endTime : "")
+                        : "Время уточняется"}
                       {p.local && e.time && " · местное " + local(e)}{" "}
                       {days >= 0 &&
                         " · " + (days ? "через " + days + " дн." : "сегодня")}
@@ -472,7 +492,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
   next.setUTCMinutes(17, 0, 0);
   if (+next <= now) next.setUTCHours(next.getUTCHours() + 1);
   const stats = [good, future.length, week.length, recent.length];
-  const alert = history.filter(
+  const alert = db.history.filter(
     (h) => !p.read || Date.parse(h.at) > Date.parse(p.read),
   );
   const search = (
@@ -861,7 +881,12 @@ function App({ db, us }: { db: Radar; us: University[] }) {
               {detail.end &&
                 detail.end !== detail.date &&
                 " — " + human(detail.end)}{" "}
-              · {detail.time ? detail.time + " МСК" : "Время уточняется"}
+              ·{" "}
+              {detail.time
+                ? detail.time +
+                  (detail.endTime ? " – " + detail.endTime : "") +
+                  " МСК"
+                : "Время уточняется"}
             </p>
             <p>
               {[detail.status, detail.format, detail.level, detail.address]

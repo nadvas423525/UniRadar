@@ -7,7 +7,7 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 
-def fetch(url):
+def fetch(url, raw=False):
     agent = "UniRadar"
     session = requests.Session()
     session.headers.update({"User-Agent": agent})
@@ -38,6 +38,8 @@ def fetch(url):
         time.sleep(max(1, rules.crawl_delay(agent) or 0))
     r = get(url)
     r.raise_for_status()
+    if raw:
+        return r.content.decode("utf8")
     return BeautifulSoup(r.content.decode("utf8"), "html.parser")
 
 
@@ -237,4 +239,84 @@ def hse(s, url):
             yield row
 
 
-adapters = {fn.__name__: fn for fn in (itmo, spmi, smtu, spbu, etu, hse)}
+def guap(s, url):
+    for a in s.select("article:has(time)"):
+        info = txt(a.select_one("p.text-muted.mb-4"))
+        faculty = txt(a.select_one(".h6")) if a.select_one(".h6") else None
+        location = a.select_one(".text-break")
+        level = txt(a.select_one(".text-body"))
+        reg = a.select_one('a[aria-label^="Зарегистрироваться"]')
+        yield dict(
+            date=a.time["datetime"],
+            title=D + " · " + (faculty or level),
+            faculty=faculty,
+            time=clock(info),
+            level=level,
+            format=(
+                "Смешанный" if "Очно/онлайн" in info else info.split("·")[-1].strip()
+            ),
+            address=location.get_text(strip=True)
+            .replace("ГУАП поступающим", "")
+            .strip()
+            or None,
+            registration=reg["href"] if reg else None,
+            status="Завершено" if "Мероприятие завершено" in txt(a) else "Предстоящее",
+        )
+
+
+def gasu(s, url):
+    for a in s.select(".card li"):
+        if not dates(txt(a))[0]:
+            continue
+        block = a.find_parent(class_="card")
+        faculty = txt(block.find_previous(class_="card"))
+        address = txt(block).split("по адресу: ")[-1].split(txt(block.li))[0].strip()
+        yield event(
+            txt(a),
+            D + " · " + faculty,
+            faculty=faculty,
+            format="Очно" if "очном формате" in txt(block) else None,
+            address=address if "по адресу:" in txt(block) else None,
+            time=clock(txt(a).replace(".", ":")),
+        )
+
+
+def bstu(s, url):
+    for a in s.select(".lpc-qa-2__item"):
+        t = txt(a)
+        if dates(t)[0] and "открытых дверей" in t.lower():
+            m = re.search(
+                r"(\d\d:\d\d) — начало мероприятия; (\d\d:\d\d) — окончание", t
+            )
+            yield event(
+                t,
+                time=m[1] if m else None,
+                endTime=m[2] if m else None,
+                format="Смешанный" if "онлайн+очно" in t else None,
+                registration=link(a, url) if "Регистрация" in t else None,
+            )
+
+
+def gup(s, url):
+    src = s.select_one('script[src^="/enroll/help/dod/script.js"]')["src"]
+    data = fetch(urljoin(url, src), raw=True)
+    schedule = data.split("var EVENTS = [")[1].split("];")[0]
+    addr = re.search(r'var ADDR = "([^"]+)"', data)
+    for entry in re.findall(r"\{([^{}]+)\}", schedule):
+        obj = dict(re.findall(r'(\w+):\s*"([^"]+)"', entry))
+        online = obj["fmt"] == "on"
+        yield dict(
+            date=obj["date"],
+            title=D + " · " + obj["theme"],
+            time=clock(obj["start"]),
+            endTime=clock(obj["end"]),
+            format="Онлайн" if online else "Очно",
+            address=addr[1] if addr and not online else None,
+            description=obj.get("who"),
+            registration=obj.get("reg"),
+        )
+
+
+adapters = {
+    fn.__name__: fn for fn in (itmo, spmi, smtu, spbu, etu, hse, guap, gasu, bstu, gup)
+}

@@ -67,8 +67,8 @@
     "name": "ГУАП",
     "full": "Государственный университет аэрокосмического приборостроения",
     "site": "https://guap.ru/",
-    "source": "",
-    "adapter": "",
+    "source": "https://guap.ru/dods",
+    "adapter": "guap",
     "admission": ""
   },
   {
@@ -85,8 +85,8 @@
     "name": "ВОЕНМЕХ",
     "full": "Балтийский государственный технический университет «ВОЕНМЕХ»",
     "site": "https://voenmeh.ru/",
-    "source": "",
-    "adapter": "",
+    "source": "https://pro.voenmeh.ru/dod",
+    "adapter": "bstu",
     "admission": ""
   },
   {
@@ -103,9 +103,9 @@
     "name": "СПбГАСУ",
     "full": "Санкт-Петербургский государственный архитектурно-строительный университет",
     "site": "https://www.spbgasu.ru/",
-    "source": "",
-    "adapter": "",
-    "admission": ""
+    "source": "https://www.spbgasu.ru/applicants/dni-otkrytykh-dverey/",
+    "adapter": "gasu",
+    "admission": "https://www.spbgasu.ru/applicants/"
   },
   {
     "id": "sutd",
@@ -123,7 +123,7 @@
     "site": "https://www.herzen.spb.ru/",
     "source": "",
     "adapter": "",
-    "admission": ""
+    "admission": "https://www.herzen.spb.ru/abiturients/"
   },
   {
     "id": "pgups",
@@ -132,7 +132,7 @@
     "site": "https://pgups.ru/",
     "source": "https://pgups.ru/applicants/open-days/",
     "adapter": "",
-    "admission": ""
+    "admission": "https://pgups.ru/applicants/admissions/"
   },
   {
     "id": "guga",
@@ -141,7 +141,7 @@
     "site": "https://spbguga.ru/",
     "source": "",
     "adapter": "",
-    "admission": ""
+    "admission": "https://spbguga.ru/education/abiturientam/"
   },
   {
     "id": "rta",
@@ -167,16 +167,16 @@
     "full": "Санкт-Петербургский гуманитарный университет профсоюзов",
     "site": "https://www.gup.ru/",
     "source": "https://www.gup.ru/enroll/help/dod/",
-    "adapter": "",
-    "admission": ""
+    "adapter": "gup",
+    "admission": "https://www.gup.ru/enroll/help/"
   },
   {
     "id": "ume",
     "name": "СПбУТУиЭ",
     "full": "Санкт-Петербургский университет технологий управления и экономики",
     "site": "https://www.spbume.ru/",
-    "source": "",
+    "source": "https://www.spbume.ru/postupaiushchim/dni-otkrytykh-dverei/",
     "adapter": "",
-    "admission": ""
+    "admission": "https://www.spbume.ru/postupaiushchim/"
   }
 ]
