@@ -1,0 +1,240 @@
+import re, json, time, requests
+from bs4 import BeautifulSoup
+from urllib.robotparser import RobotFileParser
+from urllib.parse import urljoin, urlparse
+from datetime import datetime, date
+from requests.adapters import HTTPAdapter
+from urllib3.util.retry import Retry
+
+
+def fetch(url):
+    agent = "UniRadar"
+    session = requests.Session()
+    session.headers.update({"User-Agent": agent})
+    session.mount(
+        "https://",
+        HTTPAdapter(
+            max_retries=Retry(
+                total=1,
+                status_forcelist=[502, 503, 504],
+                respect_retry_after_header=False,
+            )
+        ),
+    )
+
+    def get(u):
+        r = session.get(u, timeout=18, allow_redirects=False)
+        if r.is_redirect:
+            raise ValueError("Перенаправление")
+        return r
+
+    r = get(urljoin(url, "/robots.txt"))
+    if r.status_code != 404:
+        r.raise_for_status()
+        rules = RobotFileParser()
+        rules.parse(r.text.splitlines())
+        if not rules.can_fetch(agent, url):
+            raise ValueError("Запрет robots.txt")
+        time.sleep(max(1, rules.crawl_delay(agent) or 0))
+    r = get(url)
+    r.raise_for_status()
+    return BeautifulSoup(r.content.decode("utf8"), "html.parser")
+
+
+months = "января февраля марта апреля мая июня июля августа сентября октября ноября декабря".split()
+
+
+def dates(s):
+    m = re.search(
+        r"\b(\d{1,2})(?:\s*[-–—]\s*(\d{1,2}))?[. ]("
+        + "|".join(months)
+        + r"|\d{2})[. ](20\d\d)\b",
+        s.lower(),
+    )
+    if not m:
+        return None, None
+    a, b, c, y = m.groups()
+
+    def make(d):
+        return date(
+            int(y), int(c) if c.isdigit() else months.index(c) + 1, int(d)
+        ).isoformat()
+
+    return make(a), make(b) if b else None
+
+
+def clock(s):
+    m = re.search(r"\b([01]?\d|2[0-3]):[0-5]\d\b", s)
+    return m[0].zfill(5) if m else None
+
+
+def txt(a):
+    return " ".join(a.get_text(" ", strip=True).split())
+
+
+def link(a, base):
+    x = a.select_one("a[href]")
+    if x and x["href"].strip().startswith(("https://", "/")):
+        return urljoin(base, x["href"])
+
+
+D = "День открытых дверей"
+
+
+def event(day, title=D, **extra):
+    start, end = dates(day)
+    return dict(date=start, end=end, title=title, **extra)
+
+
+def itmo(s, url):
+    for a in json.loads(s.select_one("#__NEXT_DATA__").string)["props"]["pageProps"][
+        "events"
+    ]:
+        if not re.search(
+            "открытых двер|абитуриент|поступлен|презентация программ", a["name"], re.I
+        ):
+            continue
+
+        def dt(k):
+            return datetime.strptime(a[k], "%m/%d/%Y").date().isoformat()
+
+        u = a["site"]
+        title = a["name"]
+        fac = re.search("Факультет.*", title, re.I)
+        row = dict(
+            key=a["id"],
+            date=dt("dateBegin"),
+            end=dt("dateEnd") if a.get("dateEnd") else None,
+            title=title,
+            category=a["typeName"],
+            url=u,
+            faculty=fac[0] if fac else None,
+            description=a.get("preview"),
+            format={"ONLINE": "Онлайн", "OFFLINE": "Очно"}.get(a["formatType"]),
+            level="Бакалавриат" if "бакалавр" in str(a["targetGroupList"]) else None,
+        )
+        if re.fullmatch("https://itmo.events/events/[0-9]+", u):
+            try:
+                info = txt(fetch(u)).split("О событии")[0]
+                m = re.search(r"(\d\d:\d\d) • (.*?) Войти для регистрации", info)
+                if m:
+                    row.update(time=clock(m[1]), address=m[2], registration=u)
+            except Exception as e:
+                print("ИТМО, подробности", e)
+        yield row
+
+
+def smtu(s, url):
+    for r in s.select("tr:has(td.event-name)"):
+        f = txt(r.select_one(".event-name")).split("Корабел фест")[0].strip()
+        for cell in r.select(".date-cell"):
+            for d in re.findall(r"\d\d\.\d\d\.20\d\d", txt(cell)):
+                yield event(
+                    d,
+                    D + " · " + f if not f.startswith("День") else f,
+                    faculty=f if not f.startswith("День") else None,
+                )
+
+
+def spmi(s, url):
+    info = txt(s)
+
+    def when(k):
+        m = re.search(
+            "Время начала Дней открытых дверей " + k + r"\s*[-–]\s*(\d\d:\d\d)", info
+        )
+        return m[1] if m else None
+
+    for r in s.select("tr"):
+        cells = [txt(c) for c in r.select("td")]
+        if not cells or not re.fullmatch(r"\d\d\.\d\d\.20\d\d", cells[0]):
+            continue
+        if len(cells) == 1:
+            yield event(
+                cells[0],
+                time=when("Университета"),
+                address=(
+                    info.split("Адрес: ")[1].split(" Проезд:")[0][:140]
+                    if "Адрес: " in info
+                    else None
+                ),
+                format="Очно",
+            )
+        elif len(cells) >= 3 and cells[1]:
+            yield event(
+                cells[0],
+                D + " · " + cells[1],
+                faculty=cells[1],
+                time=when("факультетов"),
+                address=cells[3] if len(cells) > 3 else None,
+            )
+
+
+def spbu(s, url):
+    for r in s.select("tr"):
+        c = r.select("td")
+        if len(c) != 7:
+            continue
+        d, t, l, p, a, _, _ = map(txt, c)
+        stream = link(c[5], url)
+        reg = link(c[6], url)
+        if dates(d)[0]:
+            yield event(
+                d,
+                D + " · " + p,
+                time=clock(t),
+                level=l,
+                programs=p,
+                address=a,
+                stream=stream,
+                registration=reg,
+                format="Смешанный" if stream and a.startswith("г.") else None,
+            )
+
+
+def etu(s, url):
+    for a in s.select('a.news-preview-link[href*="/sobytiya/"]'):
+        info = txt(a.find_parent(class_="col-sm-6") or a)
+        if dates(info)[0] and "открытых дверей" in info.lower():
+            yield event(
+                info,
+                txt(a),
+                url=urljoin(url, a["href"]),
+                time=clock(info),
+                format=(
+                    "Очно"
+                    if "очный формат" in info
+                    else "Онлайн" if "онлайн" in info else None
+                ),
+            )
+
+
+def hse(s, url):
+    for g in s.select(".ann-cards__group"):
+        day = txt(g.h2)
+        if not dates(day)[0]:
+            continue
+        for item in g.select(".ann-cards__item"):
+            title = txt(item.h3)
+            if not re.search(
+                "открытых двер|школа|абитуриент|вебинар|поступлен|презентаци",
+                title,
+                re.I,
+            ):
+                continue
+            period = re.search(r"(\d\d)\.(\d\d) — (\d\d)\.\2", txt(item))
+            row = event(
+                day,
+                title,
+                key=item["data-id"],
+                category=D if "открытых двер" in title.lower() else "Для абитуриентов",
+                url=link(item.h3, url),
+                time=clock(txt(item)),
+                format="Смешанный" if "Очно и онлайн" in txt(item) else None,
+            )
+            if period and row["date"].endswith(period[2] + "-" + period[1]):
+                row["end"] = row["date"][:-2] + period[3]
+            yield row
+
+
+adapters = {fn.__name__: fn for fn in (itmo, spmi, smtu, spbu, etu, hse)}

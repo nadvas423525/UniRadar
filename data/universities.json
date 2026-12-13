@@ -1,0 +1,182 @@
+[
+  {
+    "id": "itmo",
+    "name": "ИТМО",
+    "full": "Университет ИТМО",
+    "site": "https://itmo.ru/",
+    "source": "https://abit.itmo.ru/",
+    "adapter": "itmo",
+    "admission": "https://abit.itmo.ru/"
+  },
+  {
+    "id": "spmi",
+    "name": "Горный",
+    "full": "Санкт-Петербургский горный университет императрицы Екатерины II",
+    "site": "https://spmi.ru/",
+    "source": "https://priem.spmi.ru/dni-otkrytykh-dverey",
+    "adapter": "spmi",
+    "admission": "https://priem.spmi.ru/"
+  },
+  {
+    "id": "smtu",
+    "name": "СПбГМТУ",
+    "full": "Санкт-Петербургский государственный морской технический университет",
+    "site": "https://www.smtu.ru/",
+    "source": "https://www.smtu.ru/ru/page/492/",
+    "adapter": "smtu",
+    "admission": ""
+  },
+  {
+    "id": "spbu",
+    "name": "СПбГУ",
+    "full": "Санкт-Петербургский государственный университет",
+    "site": "https://spbu.ru/",
+    "source": "https://abiturient.spbu.ru/table/2026-dod-bac/",
+    "adapter": "spbu",
+    "admission": "https://abiturient.spbu.ru/"
+  },
+  {
+    "id": "etu",
+    "name": "ЛЭТИ",
+    "full": "Санкт-Петербургский государственный электротехнический университет «ЛЭТИ»",
+    "site": "https://etu.ru/",
+    "source": "https://abit.etu.ru/",
+    "adapter": "etu",
+    "admission": "https://abit.etu.ru/"
+  },
+  {
+    "id": "hse",
+    "name": "ВШЭ",
+    "full": "НИУ «Высшая школа экономики» — Санкт-Петербург",
+    "site": "https://spb.hse.ru/",
+    "source": "https://spb.hse.ru/announcements/admission/",
+    "adapter": "hse",
+    "admission": "https://spb.hse.ru/ba/"
+  },
+  {
+    "id": "spbpu",
+    "name": "СПбПУ",
+    "full": "Санкт-Петербургский политехнический университет Петра Великого",
+    "site": "https://www.spbstu.ru/",
+    "source": "https://www.spbstu.ru/abit/",
+    "adapter": "",
+    "admission": "https://www.spbstu.ru/abit/"
+  },
+  {
+    "id": "guap",
+    "name": "ГУАП",
+    "full": "Государственный университет аэрокосмического приборостроения",
+    "site": "https://guap.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "sut",
+    "name": "СПбГУТ",
+    "full": "Санкт-Петербургский государственный университет телекоммуникаций им. проф. М. А. Бонч-Бруевича",
+    "site": "https://www.sut.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "bstu",
+    "name": "ВОЕНМЕХ",
+    "full": "Балтийский государственный технический университет «ВОЕНМЕХ»",
+    "site": "https://voenmeh.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "unecon",
+    "name": "СПбГЭУ",
+    "full": "Санкт-Петербургский государственный экономический университет",
+    "site": "https://unecon.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "gasu",
+    "name": "СПбГАСУ",
+    "full": "Санкт-Петербургский государственный архитектурно-строительный университет",
+    "site": "https://www.spbgasu.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "sutd",
+    "name": "СПбГУПТД",
+    "full": "Санкт-Петербургский государственный университет промышленных технологий и дизайна",
+    "site": "https://sutd.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "herzen",
+    "name": "РГПУ",
+    "full": "Российский государственный педагогический университет им. А. И. Герцена",
+    "site": "https://www.herzen.spb.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "pgups",
+    "name": "ПГУПС",
+    "full": "Петербургский государственный университет путей сообщения Императора Александра I",
+    "site": "https://pgups.ru/",
+    "source": "https://pgups.ru/applicants/open-days/",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "guga",
+    "name": "СПбГУГА",
+    "full": "Санкт-Петербургский государственный университет гражданской авиации",
+    "site": "https://spbguga.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "rta",
+    "name": "РТА",
+    "full": "Санкт-Петербургский филиал Российской таможенной академии",
+    "site": "https://spbrta.customs.gov.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "ranepa",
+    "name": "СЗИУ",
+    "full": "Северо-Западный институт управления РАНХиГС",
+    "site": "https://spb.ranepa.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "gup",
+    "name": "СПбГУП",
+    "full": "Санкт-Петербургский гуманитарный университет профсоюзов",
+    "site": "https://www.gup.ru/",
+    "source": "https://www.gup.ru/enroll/help/dod/",
+    "adapter": "",
+    "admission": ""
+  },
+  {
+    "id": "ume",
+    "name": "СПбУТУиЭ",
+    "full": "Санкт-Петербургский университет технологий управления и экономики",
+    "site": "https://www.spbume.ru/",
+    "source": "",
+    "adapter": "",
+    "admission": ""
+  }
+]
