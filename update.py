@@ -21,6 +21,11 @@ def collect(u):
         if not rows:
             raise ValueError("Нет распознанных записей")
         for e in rows:
+            if not isinstance(e.get("title"), str) or not e["title"].strip():
+                raise ValueError("Пустое название")
+            for key in ("time", "endTime"):
+                if e.get(key) and clock(e[key]) != e[key]:
+                    raise ValueError("Неверное время")
             date.fromisoformat(e["date"])
             if e.get("end") and date.fromisoformat(e["end"]) < date.fromisoformat(
                 e["date"]
@@ -38,11 +43,13 @@ def merge(db, u, rows, error, stamp):
     uid = u["id"]
     old = db["reports"].get(uid, {})
     status = "Ошибка" if error else "Работает"
-    if "распознанных" in error or (not error and len(rows) < old.get("count", 0) * 0.6):
+    baseline = old.get("baseline", old.get("count", 0))
+    if "распознанных" in error or (not error and len(rows) < baseline * 0.6):
         status = "Требует проверки"
     report = dict(
         status=status,
         count=len(rows),
+        baseline=len(rows) if status == "Работает" else baseline,
         error=error,
         last=stamp if status == "Работает" else old.get("last"),
         new=0,
@@ -126,6 +133,20 @@ def merge(db, u, rows, error, stamp):
                 v["status"] = "Требует проверки"
 
 
+def validate(db, universities):
+    ids = {u["id"] for u in universities}
+    if not ids or len(ids) != len(universities):
+        raise ValueError("Ошибка в реестре")
+    for key, e in db["events"].items():
+        if key != e["id"] or e["university"] not in ids or not e["title"]:
+            raise ValueError("Повреждённая запись")
+        date.fromisoformat(e["date"])
+    if any(h["id"] not in db["events"] for h in db["history"]):
+        raise ValueError("В истории неизвестное событие")
+    if not db["events"] or not db["reports"]:
+        raise ValueError("Пустая база или нет активных сборщиков")
+
+
 def main():
     path = Path("data/radar.json")
     db = read("radar") if path.exists() else dict(events={}, history=[], reports={})
@@ -133,9 +154,14 @@ def main():
     db["run"] = now()
     us = [u for u in read("universities") if u["adapter"]]
     with ThreadPoolExecutor(4) as p:
+        db["reports"] = {
+            u["id"]: db["reports"][u["id"]] for u in us if u["id"] in db["reports"]
+        }
         for u, (rows, err) in zip(us, p.map(collect, us)):
             merge(db, u, rows, err, now())
             print(u["id"], db["reports"][u["id"]])
+            if db["reports"][u["id"]]["status"] != "Работает":
+                print("::warning::Проверьте источник " + u["id"])
     db["seconds"] = round(time.monotonic() - start, 1)
     db["success"] = max(
         (r["last"] for r in db["reports"].values() if r["last"]), default=None
@@ -143,6 +169,7 @@ def main():
     db["archive"] = [
         k for k, v in db["events"].items() if (v["end"] or v["date"]) < now()[:10]
     ]
+    validate(db, read("universities"))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(db, ensure_ascii=False, indent=2) + "\n")
     json.loads(tmp.read_text())

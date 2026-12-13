@@ -94,15 +94,38 @@ const defaults = {
     "программной инженерии, программная инженерия, информатик, информационн, искусственн, вычислительн, цифровых",
   filters: {} as Record<string, string>,
 };
+function prefs(value: unknown): typeof defaults {
+  if (!value || typeof value !== "object") throw Error();
+  const x = { ...defaults, ...value };
+  if (
+    !Array.isArray(x.fav) ||
+    x.fav.some((v) => typeof v !== "string") ||
+    !x.filters ||
+    typeof x.filters !== "object" ||
+    Array.isArray(x.filters) ||
+    Object.values(x.filters).some((v) => typeof v !== "string") ||
+    [x.topics, x.read, x.subjects].some((v) => typeof v !== "string") ||
+    typeof x.local !== "boolean" ||
+    typeof x.light !== "boolean"
+  )
+    throw Error();
+  return x;
+}
 function App({ db, us }: { db: Radar; us: University[] }) {
-  const route = () => Number(location.hash.slice(1)) || 0;
+  const route = () =>
+    /^#[0-8]$/.test(location.hash) ? Number(location.hash.slice(1)) : 0;
   const [page, go] = state(route),
     [fold, toggle] = state(false),
     [mobile, open] = state(false),
     [detail, show] = state<E>(),
-    [p, set] = state<typeof defaults>(
-      () => JSON.parse(localStorage.radar || "null") || defaults,
-    );
+    [p, set] = state<typeof defaults>(() => {
+      try {
+        return prefs(JSON.parse(localStorage.radar || "{}"));
+      } catch {
+        return defaults;
+      }
+    });
+  const [memoryOnly, setMemory] = state(false);
   const [q, query] = state(""),
     [uni, select] = state(""),
     [kind, change] = state(""),
@@ -128,7 +151,12 @@ function App({ db, us }: { db: Radar; us: University[] }) {
     return () => clearInterval(t);
   }, []);
   useEffect(() => {
-    localStorage.radar = JSON.stringify(p);
+    try {
+      localStorage.radar = JSON.stringify(p);
+      setMemory(false);
+    } catch {
+      setMemory(true);
+    }
     document.body.className = p.light ? "light" : "";
   }, [p]);
   const f = p.filters,
@@ -551,6 +579,17 @@ function App({ db, us }: { db: Radar; us: University[] }) {
             {alert.length > 0 && <i />}
           </a>
         </header>
+        {memoryOnly && (
+          <p className="warn">
+            Браузер запретил сохранение. До закрытия вкладки экспортируйте
+            избранное в настройках.
+          </p>
+        )}
+        {good < reports.length && (
+          <p className="warn">
+            Часть источников требует проверки. <a href="#6">Посмотреть отчёт</a>
+          </p>
+        )}
         {stale && (
           <p className="warn">
             Данные могут быть устаревшими. Проверьте расписание на сайте вуза.
@@ -827,14 +866,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
               onChange={async (e) => {
                 try {
                   const x = JSON.parse(await e.target.files![0].text());
-                  if (
-                    !Array.isArray(x.fav) ||
-                    !x.filters ||
-                    typeof x.topics !== "string" ||
-                    Object.values(x.filters).some((v) => typeof v !== "string")
-                  )
-                    throw Error();
-                  set({ ...defaults, ...x });
+                  set(prefs(x));
                 } catch {
                   window.alert("Проверьте файл настроек");
                 }
@@ -915,11 +947,25 @@ async function load() {
       ["radar", "universities"].map(async (name) => {
         const r = await fetch("./data/" + name + ".json", {
           cache: "no-cache",
+          signal: AbortSignal.timeout(20000),
         });
         if (!r.ok) throw Error();
         return r.json();
       }),
     );
+    if (
+      !Array.isArray(us) ||
+      !Array.isArray(db.history) ||
+      !db.reports ||
+      !db.events ||
+      Object.values(db.events as Radar["events"]).some(
+        (e) =>
+          !us.some((u) => u.id === e.university) ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(e.date),
+      ) ||
+      db.history.some((h: { id: string }) => !db.events[h.id])
+    )
+      throw Error();
     root.render(<App db={db} us={us} />);
   } catch {
     if (!document.querySelector("main"))
