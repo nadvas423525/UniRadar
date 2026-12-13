@@ -117,7 +117,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
   const [page, go] = state(route),
     [fold, toggle] = state(false),
     [mobile, open] = state(false),
-    [detail, show] = state<E>(),
+    [selected, show] = state<E>(),
     [p, set] = state<typeof defaults>(() => {
       try {
         return prefs(JSON.parse(localStorage.radar || "{}"));
@@ -140,6 +140,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
       range("Месяц");
       change("");
       since("");
+      if (route() !== 3) filterNotices(false);
       go(route());
       open(false);
       select("");
@@ -199,6 +200,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
     .sort((a, b) =>
       (a.date + (a.time || "99")).localeCompare(b.date + (b.time || "99")),
     );
+  const detail = selected && all.find((e) => e.id === selected.id);
   const future = all.filter(
       (e) =>
         !["Завершено", "Отменено", "Время начала прошло"].includes(e.status),
@@ -475,7 +477,12 @@ function App({ db, us }: { db: Radar; us: University[] }) {
         })
       : empty;
   }
+  const pending = reports.reduce((n, r) => n + (r.notices?.length || 0), 0);
+  const [onlyNotices, filterNotices] = state(false);
   const cards = us
+    .filter(
+      (u) => page !== 3 || !onlyNotices || db.reports[u.id]?.notices?.length,
+    )
     .filter((u) =>
       page === 4
         ? fav(u.id)
@@ -504,6 +511,23 @@ function App({ db, us }: { db: Radar; us: University[] }) {
             {u.admission && <a href={u.admission}>Приёмная комиссия ↗</a>}
             {u.source && <a href={u.source}>Источник ↗</a>}
           </div>
+          {u.reason && <p className="warn">{u.reason}</p>}
+          {!!r?.notices?.length && (
+            <div className="unconfirmed">
+              <b>Дата требует уточнения</b>
+              <small>
+                В анонсе нет года или точного дня. Сверьте дату с вузом.
+              </small>
+              {r.notices.map((n, i) => (
+                <p key={i}>
+                  {n.unconfirmed}
+                  <a href={n.url} target="_blank" rel="noreferrer">
+                    {n.title} ↗
+                  </a>
+                </p>
+              ))}
+            </div>
+          )}
           <details>
             <summary>Расписание и история</summary>
             {list(a)}
@@ -619,6 +643,15 @@ function App({ db, us }: { db: Radar; us: University[] }) {
                 );
               })}
             </div>
+            {pending > 0 && (
+              <a
+                className="pending-link"
+                href="#3"
+                onClick={() => filterNotices(true)}
+              >
+                Анонсы без точной даты · {pending} <ArrowRight />
+              </a>
+            )}
             <div className="layout">
               <div>
                 <div className="row">
@@ -759,7 +792,25 @@ function App({ db, us }: { db: Radar; us: University[] }) {
             )}
           </>
         )}
-        {page === 3 && search}
+        {page === 3 && (
+          <>
+            <p>
+              Автосбор настроен для {reports.length} из {us.length} вузов. В
+              календарь попадают только полные даты.
+            </p>
+            <div className="row">
+              {search}
+              <label>
+                <input
+                  type="checkbox"
+                  checked={onlyNotices}
+                  onChange={() => filterNotices(!onlyNotices)}
+                />{" "}
+                Только анонсы без точной даты
+              </label>
+            </div>
+          </>
+        )}
         {(page === 3 || page === 4) && (
           <>
             <h3>Вузы · {cards.length}</h3>
@@ -802,8 +853,8 @@ function App({ db, us }: { db: Radar; us: University[] }) {
                 {stamp(next.toISOString())} МСК
               </p>
               <p>
-                Подключено {reports.length} · Успешно {good} · Ошибок и
-                предупреждений {reports.length - good}
+                Подключено {reports.length} из {us.length} · Успешно {good} ·
+                Ошибок и предупреждений {reports.length - good}
               </p>
               <p>
                 Найдено {reports.reduce((a, r) => a + r.count, 0)} · Новых{" "}
@@ -824,7 +875,10 @@ function App({ db, us }: { db: Radar; us: University[] }) {
                       Последний успех {stamp(r.last)} · Найдено {r.count}
                     </p>
                   )}
-                  <small className="warn">{r?.error}</small>
+                  {!!r?.notices?.length && (
+                    <p>Анонсов без точной даты · {r.notices.length}</p>
+                  )}
+                  <small className="warn">{u.reason || r?.error}</small>
                 </article>
               );
             })}
@@ -975,4 +1029,7 @@ async function load() {
   }
 }
 load();
-setInterval(load, 900000);
+setInterval(load, 300000);
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) load();
+});

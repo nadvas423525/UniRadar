@@ -197,6 +197,9 @@ def spbu(s, url):
 def etu(s, url):
     for a in s.select('a.news-preview-link[href*="/sobytiya/"]'):
         info = txt(a.find_parent(class_="col-sm-6") or a)
+        if "открытых дверей" in info.lower() and not dates(info)[0]:
+            if not re.search("прош[её]л|состоялся", info, re.I):
+                yield from announcement(txt(a), info, urljoin(url, a["href"]))
         if dates(info)[0] and "открытых дверей" in info.lower():
             yield event(
                 info,
@@ -214,8 +217,6 @@ def etu(s, url):
 def hse(s, url):
     for g in s.select(".ann-cards__group"):
         day = txt(g.h2)
-        if not dates(day)[0]:
-            continue
         for item in g.select(".ann-cards__item"):
             title = txt(item.h3)
             if not re.search(
@@ -223,6 +224,10 @@ def hse(s, url):
                 title,
                 re.I,
             ):
+                continue
+            if not dates(day)[0]:
+                if "открытых двер" in title.lower():
+                    yield notice(title, day, link(item.h3, url) or url)
                 continue
             period = re.search(r"(\d\d)\.(\d\d) — (\d\d)\.\2", txt(item))
             row = event(
@@ -320,3 +325,191 @@ def gup(s, url):
 adapters = {
     fn.__name__: fn for fn in (itmo, spmi, smtu, spbu, etu, hse, guap, gasu, bstu, gup)
 }
+
+
+# These announcements lack a confirmed year or day. Keep them out of the calendar.
+def notice(title, when, url):
+    return dict(title=title, unconfirmed=when, url=url)
+
+
+def registration(block):
+    return next(
+        (
+            a["href"]
+            for a in block.select('a[href^="https://"]')
+            if "регистр" in txt(a).lower()
+        ),
+        None,
+    )
+
+
+def spbpu(s, url):
+    for group in s.select(".od-group"):
+        month = txt(group.select_one(".od-month"))
+        year = re.search(r"\b20\d\d\b", month)
+        for card in group.select(".od-card"):
+            meta = txt(card.select_one(".od-meta"))
+            faculty = txt(card.select_one(".od-card-title"))
+            sub = card.select_one(".od-sub")
+            topic = txt(sub) if sub else ""
+            title = " · ".join(filter(None, [D, faculty, topic]))
+            day = meta.split("·")[0].strip()
+            date_text = day + " " + (year[0] if year else "")
+            if not dates(date_text)[0]:
+                yield notice(title, month + " · " + meta, url)
+                continue
+            place = card.select_one(".od-place")
+            times = re.findall(r"\d{1,2}:\d{2}", meta)
+            yield event(
+                date_text,
+                title,
+                faculty=faculty,
+                programs=topic or None,
+                time=clock(meta) if "/" not in meta else None,
+                endTime=(
+                    clock(times[1])
+                    if len(times) == 2 and re.search(r"\d\s*[–-]\s*\d", meta)
+                    else None
+                ),
+                description=meta,
+                level="Магистратура" if "магистр" in topic.lower() else None,
+                address=txt(place) if place else None,
+                registration=registration(card),
+                format=(
+                    "Онлайн" if "онлайн" in meta else "Очно" if "очно" in meta else None
+                ),
+            )
+
+
+def herzen(s, url):
+    for h in s.select("h1"):
+        if "открытых дверей" not in txt(h).lower():
+            continue
+        day = re.sub(r"\s*\([^)]*\)\s*", " ", txt(h))
+        info = txt(h.parent)
+        hours = re.search(r"(\d\d:\d\d)\s*[-–]\s*(\d\d:\d\d)", info)
+        address = re.search(r"ГДЕ:\s*(.*?)\s*\(", info)
+        if not dates(day)[0]:
+            yield notice(D, day, url)
+        if dates(day)[0]:
+            yield event(
+                day,
+                time=hours[1] if hours else None,
+                endTime=hours[2] if hours else None,
+                format="Очно" if address else None,
+                address=address[1] if address else None,
+                registration=registration(h.parent),
+            )
+
+
+def pgups(s, url):
+    block = s.select_one("#content-col")
+    info = txt(block)
+    if "открытых дверей" not in info.lower():
+        return
+    when = re.search(r"Время проведения:\s*(.{1,55}?) Место проведения:", info)
+    address = re.search(r"Место проведения:\s*(.+?) Для участия", info)
+    if when and not dates(when[1])[0]:
+        yield notice(D, when[1], url)
+    if when and dates(when[1])[0]:
+        yield event(
+            when[1],
+            time=clock(when[1]),
+            address=address[1] if address else None,
+            format="Очно" if address else None,
+            registration=registration(block),
+        )
+
+
+def sutd(s, url):
+    for a in s.select("h3 a[href]"):
+        p = a.parent.find_next_sibling("p", class_="note")
+        if not p or "дверей" not in txt(a).lower():
+            continue
+        info = txt(p)
+        if dates(info)[0] and re.search(
+            "состоится|приглашаем|пройд[её]т|жд[её]м", info, re.I
+        ):
+            yield event(info, txt(a), url=urljoin(url, a["href"]), time=clock(info))
+        elif not dates(info)[0] and re.search(
+            "состоится|приглашаем|пройд[её]т|жд[её]м", info, re.I
+        ):
+            yield from announcement(txt(a), info, urljoin(url, a["href"]))
+
+
+def announcement(title, info, url):
+    # Only use a date in the announcement body, never its publication timestamp.
+    match = re.search(
+        r"\b(?:\d{1,2}(?:[–-]\d{1,2})?\s+(?:"
+        + "|".join(months)
+        + r")(?:\s+20\d\d)?|\d{2}\.\d{2}\.20\d\d)\b",
+        info,
+        re.I,
+    )
+    if not match:
+        yield notice(title, "Дата пока не указана", url)
+        return
+    when = match[0]
+    t = re.match(
+        r"(?:\s*г(?:ода|\.)?)?[,\s]*(?:в\s*)?([0-2]?\d[:.]\d{2})\b",
+        info[match.end() :],
+        re.I,
+    )
+    start = clock(t[1].replace(".", ":")) if t else None
+    if not dates(when)[0]:
+        yield notice(title, when + (" в " + start if start else ""), url)
+        return
+    yield event(
+        when,
+        title,
+        url=url,
+        time=start,
+        format="Онлайн" if "онлайн" in info.lower() else None,
+    )
+
+
+def ranepa(s, url):
+    seen = set()
+    for a in s.select(".elementor-widget-wrap a[href]"):
+        title = txt(a)
+        if "открытых дверей" not in title.lower() or a["href"] in seen:
+            continue
+        block = a.find_parent(class_="elementor-widget-wrap")
+        if not block or len(txt(block)) > 400:
+            continue
+        for row in announcement(title, txt(block), urljoin(url, a["href"])):
+            seen.add(a["href"])
+            yield row
+
+
+def guga(s, url):
+    for card in s.select(".main_news_block"):
+        for a in card.select("a[href]"):
+            if "открытых дверей" in txt(a).lower():
+                yield from announcement(
+                    txt(a),
+                    txt(card.select_one(".main_news_text")),
+                    urljoin(url, a["href"]),
+                )
+
+
+def ume(s, url):
+    for block in s.select(".app-section__content"):
+        if not block.p:
+            continue
+        info = txt(block.p)
+        if "на день открытых дверей" not in info.lower():
+            continue
+        title = D + (
+            " · Юридический институт"
+            if "Юридического института" in info
+            else " · Университет и колледж"
+        )
+        if "онлайн" in info.lower():
+            title += " · Онлайн"
+        yield from announcement(title, info, url)
+
+
+adapters.update(
+    {f.__name__: f for f in (spbpu, herzen, pgups, sutd, ranepa, guga, ume)}
+)

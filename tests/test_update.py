@@ -101,3 +101,110 @@ def test_moved_table_row():
     for d in ("2026-12-31", "2027-01-01", "2027-01-01"):
         merge(db, u, [dict(title="ДОД", date=d)], "", "2026-12-01")
     assert len(db["events"]) == 1 and len(db["history"]) == 2
+
+
+def test_poly():
+    html = '<section class="od-group"><h3 class="od-month">Январь 2027</h3><article class="od-card"><p class="od-meta">23 января · 14:00 · очно</p><h4 class="od-card-title">Инженерно-строительный институт</h4></article></section>'
+    result = next(spbpu(BeautifulSoup(html, "html.parser"), ""))
+    assert result["date"] == "2027-01-23" and result["time"] == "14:00"
+    assert next(
+        spbpu(
+            BeautifulSoup(html.replace("23 января", "День уточняется"), "html.parser"),
+            "",
+        )
+    )["unconfirmed"]
+
+
+def test_herzen():
+    html = "<div><h1>День открытых дверей в Герценовском! 21 января (четверг) 2027 года</h1>16:00 - 18:00</div>"
+    result = next(herzen(BeautifulSoup(html, "html.parser"), ""))
+    assert result["date"] == "2027-01-21" and result["endTime"] == "18:00"
+
+
+def test_unknown_year():
+    db = dict(events={}, history=[], reports={})
+    u = next(u for u in read("universities") if u["id"] == "ume")
+
+    def run(day):
+        html = (
+            '<div class="app-section__content"><p>Приглашаем '
+            + day
+            + " в 12:00 (мск) на День открытых дверей университета и колледжа</p></div>"
+        )
+        merge(
+            db,
+            u,
+            list(ume(BeautifulSoup(html, "html.parser"), u["source"])),
+            "",
+            "2026-12-13",
+        )
+
+    run("17 января")
+    assert db["reports"]["ume"]["notices"] and not db["events"]
+    merge(db, u, [], "Ошибка", "2026-12-14")
+    assert db["reports"]["ume"]["notices"]
+    run("17 января 2027")
+    assert not db["reports"]["ume"]["notices"] and len(db["events"]) == 1
+
+
+def test_other_sources():
+    def parse(fn, html):
+        return next(fn(BeautifulSoup(html, "html.parser"), "https://example.org/"))
+
+    assert (
+        parse(
+            pgups,
+            '<div id="content-col">День открытых дверей Время проведения: 15 ноября 2026 в 12:00 Место проведения: Санкт-Петербург Для участия</div>',
+        )["date"]
+        == "2026-11-15"
+    )
+    assert (
+        parse(
+            sutd,
+            '<h3><a href="/news/">День открытых дверей</a></h3><p class="note">4 декабря 2026 года в 17:00 состоится встреча</p>',
+        )["date"]
+        == "2026-12-04"
+    )
+    assert parse(
+        guga,
+        '<div class="main_news_block"><a href="/news/">День открытых дверей</a><p class="main_news_text">28 января в 15:00</p></div>',
+    )["unconfirmed"]
+    assert parse(
+        ranepa,
+        '<div class="elementor-widget-wrap"><a href="/dod/">День открытых дверей</a>26 января в 16:00</div>',
+    )["unconfirmed"]
+
+
+def test_new_post_reschedule_and_repeat(monkeypatch):
+    import update
+
+    db = dict(events={}, history=[], reports={})
+    u = next(u for u in read("universities") if u["id"] == "guga")
+
+    def check(content):
+        html = "".join(
+            f'<div class="main_news_block"><a href="/news/{key}/">День открытых дверей {key}</a><p class="main_news_text">{body}</p></div>'
+            for key, body in content.items()
+        )
+        monkeypatch.setattr(
+            update, "fetch", lambda url: BeautifulSoup(html, "html.parser")
+        )
+        rows, err = collect(u)
+        assert not err
+        merge(db, u, rows, err, "2026-12-13")
+
+    posts = {"a": "28 января в 15:00"}
+    check(posts)
+    assert not db["events"]
+    posts["a"] = "28 января 2027 в 15:00"
+    check(posts)
+    first = next(iter(db["events"]))
+    posts.update(a="29.01.2027 в 18:30", b="4 февраля 2027")
+    check(posts)
+    check(posts)
+    assert len(db["events"]) == 2 and len(db["history"]) == 3
+    assert db["events"][first]["date"] == "2027-01-29"
+    assert db["events"][first]["time"] == "18:30"
+    assert any(
+        h["diff"].get("date") == ["2027-01-28", "2027-01-29"] for h in db["history"]
+    )

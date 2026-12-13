@@ -23,6 +23,10 @@ def collect(u):
         for e in rows:
             if not isinstance(e.get("title"), str) or not e["title"].strip():
                 raise ValueError("Пустое название")
+            if e.get("unconfirmed"):
+                if not e["url"].startswith("https://"):
+                    e["url"] = u["source"]
+                continue
             for key in ("time", "endTime"):
                 if e.get(key) and clock(e[key]) != e[key]:
                     raise ValueError("Неверное время")
@@ -42,6 +46,12 @@ def collect(u):
 def merge(db, u, rows, error, stamp):
     uid = u["id"]
     old = db["reports"].get(uid, {})
+    notices = (
+        [e for e in rows if e.get("unconfirmed")]
+        if not error
+        else old.get("notices", [])
+    )
+    rows = [e for e in rows if not e.get("unconfirmed")]
     status = "Ошибка" if error else "Работает"
     baseline = old.get("baseline", old.get("count", 0))
     if "распознанных" in error or (not error and len(rows) < baseline * 0.6):
@@ -49,6 +59,7 @@ def merge(db, u, rows, error, stamp):
     report = dict(
         status=status,
         count=len(rows),
+        notices=notices,
         baseline=len(rows) if status == "Работает" else baseline,
         error=error,
         last=stamp if status == "Работает" else old.get("last"),

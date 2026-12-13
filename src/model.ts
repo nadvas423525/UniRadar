@@ -28,6 +28,7 @@ export type University = {
   full: string;
   site: string;
   admission: string;
+  reason?: string;
   source: string;
 };
 export type Radar = {
@@ -36,6 +37,7 @@ export type Radar = {
   reports: Record<
     string,
     {
+      notices?: { title: string; unconfirmed: string; url: string }[];
       count: number;
       new: number;
       changed: number;

@@ -58,8 +58,8 @@
     "name": "СПбПУ",
     "full": "Санкт-Петербургский политехнический университет Петра Великого",
     "site": "https://www.spbstu.ru/",
-    "source": "https://www.spbstu.ru/abit/",
-    "adapter": "",
+    "source": "https://school.spbstu.ru/dni_otkrytykh_dverey/",
+    "adapter": "spbpu",
     "admission": "https://www.spbstu.ru/abit/"
   },
   {
@@ -78,7 +78,8 @@
     "site": "https://www.sut.ru/",
     "source": "",
     "adapter": "",
-    "admission": ""
+    "admission": "",
+    "reason": "Сайт СПбГУТ вернул 403, правила автосбора недоступны"
   },
   {
     "id": "bstu",
@@ -96,7 +97,8 @@
     "site": "https://unecon.ru/",
     "source": "",
     "adapter": "",
-    "admission": ""
+    "admission": "",
+    "reason": "Страница приёма вернула 403, автоматический доступ не подтверждён"
   },
   {
     "id": "gasu",
@@ -112,17 +114,17 @@
     "name": "СПбГУПТД",
     "full": "Санкт-Петербургский государственный университет промышленных технологий и дизайна",
     "site": "https://sutd.ru/",
-    "source": "",
-    "adapter": "",
-    "admission": ""
+    "source": "https://prouniver.ru/news/opendays/",
+    "adapter": "sutd",
+    "admission": "https://prouniver.ru/"
   },
   {
     "id": "herzen",
     "name": "РГПУ",
     "full": "Российский государственный педагогический университет им. А. И. Герцена",
     "site": "https://www.herzen.spb.ru/",
-    "source": "",
-    "adapter": "",
+    "source": "https://www.herzen.spb.ru/abiturients/dni-otkrytykh-dverey/",
+    "adapter": "herzen",
     "admission": "https://www.herzen.spb.ru/abiturients/"
   },
   {
@@ -131,16 +133,16 @@
     "full": "Петербургский государственный университет путей сообщения Императора Александра I",
     "site": "https://pgups.ru/",
     "source": "https://pgups.ru/applicants/open-days/",
-    "adapter": "",
-    "admission": "https://pgups.ru/applicants/admissions/"
+    "adapter": "pgups",
+    "admission": "https://pgups.ru/"
   },
   {
     "id": "guga",
     "name": "СПбГУГА",
     "full": "Санкт-Петербургский государственный университет гражданской авиации",
     "site": "https://spbguga.ru/",
-    "source": "",
-    "adapter": "",
+    "source": "https://spbguga.ru/",
+    "adapter": "guga",
     "admission": "https://spbguga.ru/education/abiturientam/"
   },
   {
@@ -150,16 +152,17 @@
     "site": "https://spbrta.customs.gov.ru/",
     "source": "",
     "adapter": "",
-    "admission": ""
+    "admission": "",
+    "reason": "Сайт филиала вернул 503, расписание не получено"
   },
   {
     "id": "ranepa",
     "name": "СЗИУ",
     "full": "Северо-Западный институт управления РАНХиГС",
     "site": "https://spb.ranepa.ru/",
-    "source": "",
-    "adapter": "",
-    "admission": ""
+    "source": "https://priem.spb.ranepa.ru/meropriyatiya/",
+    "adapter": "ranepa",
+    "admission": "https://priem.spb.ranepa.ru/"
   },
   {
     "id": "gup",
@@ -175,8 +178,8 @@
     "name": "СПбУТУиЭ",
     "full": "Санкт-Петербургский университет технологий управления и экономики",
     "site": "https://www.spbume.ru/",
-    "source": "https://www.spbume.ru/postupaiushchim/dni-otkrytykh-dverei/",
-    "adapter": "",
+    "source": "https://spbume.ru/postupaiushchim/dni-otkrytykh-dverei/",
+    "adapter": "ume",
     "admission": "https://www.spbume.ru/postupaiushchim/"
   }
 ]

@@ -514,3 +514,22 @@ textarea {
     display: block;
   }
 }
+.unconfirmed {
+  margin-top: 16px;
+  padding: 14px;
+  background: var(--bg);
+  border-radius: 12px;
+}
+.unconfirmed b {
+  color: #e89246;
+}
+.unconfirmed p:last-child {
+  margin-bottom: 0;
+}
+.unconfirmed a {
+  display: block;
+}
+.pending-link {
+  width: fit-content;
+  margin: 12px 0;
+}
