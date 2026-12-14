@@ -1,0 +1,14 @@
+name: UniRadar hourly
+on:
+  schedule:
+    - cron: '38 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+jobs:
+  refresh:
+    uses: ./.github/workflows/radar.yml

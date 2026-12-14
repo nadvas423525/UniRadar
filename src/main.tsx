@@ -541,7 +541,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
       );
     });
   const next = new Date(now);
-  next.setUTCMinutes(17, 0, 0);
+  next.setUTCMinutes(38, 0, 0);
   if (+next <= now) next.setUTCHours(next.getUTCHours() + 1);
   const stats = [good, future.length, week.length, recent.length];
   const alert = db.history.filter(
@@ -861,7 +861,7 @@ function App({ db, us }: { db: Radar; us: University[] }) {
                 {reports.reduce((a, r) => a + r.new, 0)} · Изменено{" "}
                 {reports.reduce((a, r) => a + r.changed, 0)}
               </p>
-              <a href="https://github.com/nadvas423525/UniRadar/actions/workflows/radar.yml">
+              <a href="https://github.com/nadvas423525/UniRadar/actions/workflows/hourly.yml">
                 GitHub Actions ↗
               </a>
             </article>
@@ -995,38 +995,58 @@ function App({ db, us }: { db: Radar; us: University[] }) {
   );
 }
 const root = createRoot(document.getElementById("root")!);
+async function snapshot(base: string) {
+  const [db, us] = await Promise.all(
+    ["radar", "universities"].map(async (name) => {
+      const r = await fetch(base + name + ".json", {
+        cache: "no-cache",
+        signal: AbortSignal.timeout(20000),
+      });
+      if (!r.ok) throw Error();
+      return r.json();
+    }),
+  );
+  if (
+    !Array.isArray(us) ||
+    !Array.isArray(db.history) ||
+    !db.reports ||
+    !db.events ||
+    Object.values(db.events as Radar["events"]).some(
+      (e) =>
+        !us.some((u) => u.id === e.university) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(e.date),
+    ) ||
+    db.history.some((h: { id: string }) => !db.events[h.id])
+  )
+    throw Error();
+  const run = Date.parse(db.run);
+  if (!Number.isFinite(run) || !Object.keys(db.events).length) throw Error();
+  return { db, us, run };
+}
+let latest = 0;
 async function load() {
-  try {
-    const [db, us] = await Promise.all(
-      ["radar", "universities"].map(async (name) => {
-        const r = await fetch("./data/" + name + ".json", {
-          cache: "no-cache",
-          signal: AbortSignal.timeout(20000),
-        });
-        if (!r.ok) throw Error();
-        return r.json();
-      }),
+  const sources = ["./data/"];
+  if (
+    location.hostname === "nadvas423525.github.io" &&
+    location.pathname.startsWith("/UniRadar/")
+  ) {
+    sources.push(
+      "https://raw.githubusercontent.com/nadvas423525/UniRadar/setup-radar/data/",
     );
-    if (
-      !Array.isArray(us) ||
-      !Array.isArray(db.history) ||
-      !db.reports ||
-      !db.events ||
-      Object.values(db.events as Radar["events"]).some(
-        (e) =>
-          !us.some((u) => u.id === e.university) ||
-          !/^\d{4}-\d{2}-\d{2}$/.test(e.date),
-      ) ||
-      db.history.some((h: { id: string }) => !db.events[h.id])
-    )
-      throw Error();
-    root.render(<App db={db} us={us} />);
-  } catch {
-    if (!document.querySelector("main"))
-      root.render(
-        <button onClick={load}>Не удалось загрузить данные. Повторить</button>,
-      );
   }
+  await Promise.allSettled(
+    sources.map(async (base) => {
+      const { db, us, run } = await snapshot(base);
+      if (run > latest) {
+        latest = run;
+        root.render(<App db={db} us={us} />);
+      }
+    }),
+  );
+  if (!latest)
+    root.render(
+      <button onClick={load}>Не удалось загрузить данные. Повторить</button>,
+    );
 }
 load();
 setInterval(load, 300000);

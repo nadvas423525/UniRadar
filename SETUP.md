@@ -33,7 +33,7 @@ git push -u origin main
 В Settings → Pages → Build and deployment откройте Source и выберите GitHub Actions. Если первый запуск уже завершился ошибкой, повторите шаг 4. Дождитесь зелёной отметки у deploy-pages. В Settings → Pages нажмите Visit site либо откройте ссылку github-pages на странице запуска. Обычно адрес имеет вид https://USER.github.io/UniRadar/. Первая публикация может занять несколько минут. Проверьте главную и обновите страницу календаря с адресом, заканчивающимся на /#2.
 
 ## 6. Проверка расписания
-Откройте [Actions → UniRadar](https://github.com/nadvas423525/UniRadar/actions/workflows/radar.yml). В фильтре Event выберите schedule. Расписание `17 * * * *` задаёт 17-ю минуту каждого часа UTC. При нагрузке возможны задержки и пропуски. Запуски по расписанию читают workflow из основной ветки. Зелёная галочка означает успешное завершение задания. Каждую страницу вуза проверяйте отдельно.
+Откройте [Actions → UniRadar hourly](https://github.com/nadvas423525/UniRadar/actions/workflows/hourly.yml). В фильтре Event выберите schedule. Расписание `38 * * * *` задаёт 38-ю минуту каждого часа UTC. При нагрузке возможны задержки и пропуски. Запуски по расписанию читают workflow из основной ветки. Зелёная галочка означает успешное завершение задания. Каждую страницу вуза проверяйте отдельно.
 
 В [Состоянии системы](https://nadvas423525.github.io/UniRadar/#6) сверяйте время последнего успеха, расчётный следующий запуск и результаты отдельных вузов. В Code → data → radar.json сравните run, success, reports и history. При красном значке откройте запуск → publish → первый красный шаг, прочитайте последние строки. После исправления выберите Re-run jobs → Re-run all jobs либо запустите новую версию вручную.
 
@@ -42,7 +42,7 @@ git push -u origin main
 
 ## 8. Обслуживание
 - Следуйте [инструкции разработчика](CONTRIBUTING.md) для подключения или временного отключения источника. Проверяйте сезонные URL перед началом учебного года.
-- Для изменения времени откройте Code → .github/workflows/radar.yml → карандаш. Например, `27 * * * *` сохраняет интервал в час и меняет минуту. Нажмите Commit changes. Сайт также пересобирается после отправки исходного кода. Перед локальными изменениями выполните git pull --ff-only, так как робот сохраняет JSON.
+- Для изменения времени откройте Code → .github/workflows/hourly.yml → карандаш. Например, `27 * * * *` сохраняет интервал в час и меняет минуту. Нажмите Commit changes. Сайт также пересобирается после отправки исходного кода. Перед локальными изменениями выполните git pull --ff-only, так как робот сохраняет JSON.
 - Если расписание отключено, выберите Actions → UniRadar → Enable workflow и выполните ручную проверку. После 60 дней без активности в публичном репозитории расписание может отключиться.
 - Для восстановления остановите расписание через Actions → UniRadar → … → Disable workflow. Откройте data/radar.json → History → предыдущий исправный коммит → Browse files → data/radar.json → Raw. Сохраните файл, замените текущий в своей копии, проверьте python -m json.tool data/radar.json и сохраните новым коммитом. Исправьте причину повреждения до Enable workflow и Run workflow. Не стирайте историю ветки.
 - Стандартные размещённые GitHub runners для публичных репозиториев доступны бесплатно. Избегайте платных larger runners. Для Pages действуют размер сайта до 1 ГБ и мягкий предел передачи 100 ГБ в месяц. Мягкое ограничение 10 сборок в час не применяется к публикации через собственный Actions workflow. Проверяйте Settings → Billing and licensing и размер репозитория.
@@ -62,3 +62,5 @@ git push -u origin main
 | Сайт изменился | Сравните официальную страницу, robots.txt и селектор в parsers. Добавьте тест, исправьте адаптер. При 403 или CAPTCHA оставьте источник отключённым до появления разрешённого канала. |
 
 Официальные справки GitHub по [источнику Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site), [ограничениям](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits), [расписанию](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) и [ручному запуску](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow).
+
+Если выкладка Pages задержалась, приложение на nadvas423525.github.io/UniRadar/ выбирает более свежий снимок между Pages и открытой веткой setup-radar на raw.githubusercontent.com. При смене ветки обновите адрес в src/main.tsx. Для расписания нужны оба файла из .github/workflows. В Actions выберите UniRadar hourly для проверки таймера.
