@@ -2218,7 +2218,7 @@
       "name": "ЛЭТИ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:27:11+03:00",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:11:22+03:00",
       "changed": "2026-12-13T21:27:11+03:00",
       "status": "Предстоящее",
       "date": "2026-10-25",
@@ -2243,7 +2243,7 @@
       "name": "ЛЭТИ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:27:11+03:00",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:11:22+03:00",
       "changed": "2026-12-13T21:27:11+03:00",
       "status": "Предстоящее",
       "date": "2025-04-05",
@@ -2268,7 +2268,7 @@
       "name": "ВШЭ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:27:40+03:00",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:11:22+03:00",
       "changed": "2026-12-13T21:27:40+03:00",
       "status": "Предстоящее",
       "date": "2027-01-30",
@@ -3793,7 +3793,7 @@
       "name": "ПГУПС",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:50:39+03:00",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:12:09+03:00",
       "changed": "2026-12-13T21:50:39+03:00",
       "status": "Предстоящее",
       "date": "2026-11-15",
@@ -5029,31 +5029,31 @@
   ],
   "reports": {
     "itmo": {
-      "status": "Работает",
-      "count": 3,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 3,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='abit.itmo.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='abit.itmo.ru', port=443) at 0x7f14f2f60fe0>, 'Connection to abit.itmo.ru timed out. (connect timeout=",
       "last": "2026-12-15T17:26:29+03:00",
       "new": 0,
       "changed": 0
     },
     "spmi": {
-      "status": "Работает",
-      "count": 27,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 27,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='priem.spmi.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='priem.spmi.ru', port=443) at 0x7f14f2f61160>, 'Connection to priem.spmi.ru timed out. (connect timeo",
       "last": "2026-12-15T17:26:29+03:00",
       "new": 0,
       "changed": 0
     },
     "smtu": {
-      "status": "Работает",
-      "count": 24,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 24,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.smtu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.smtu.ru', port=443) at 0x7f14f2f60e30>, 'Connection to www.smtu.ru timed out. (connect timeout=18)",
       "last": "2026-12-15T17:26:31+03:00",
       "new": 0,
       "changed": 0
@@ -5063,7 +5063,7 @@
       "count": 0,
       "notices": [],
       "baseline": 34,
-      "error": "HTTPSConnectionPool(host='abiturient.spbu.ru', port=443): Read timed out.",
+      "error": "HTTPSConnectionPool(host='abiturient.spbu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='abiturient.spbu.ru', port=443) at 0x7f14f387fd40>, 'Connection to abiturient.spbu.ru timed out.",
       "last": "2026-12-14T21:00:16+03:00",
       "new": 0,
       "changed": 0
@@ -5080,7 +5080,7 @@
       ],
       "baseline": 2,
       "error": "",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:11:22+03:00",
       "new": 0,
       "changed": 0
     },
@@ -5090,13 +5090,13 @@
       "notices": [],
       "baseline": 1,
       "error": "",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:11:22+03:00",
       "new": 0,
       "changed": 0
     },
     "spbpu": {
-      "status": "Работает",
-      "count": 24,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [
         {
           "title": "День открытых дверей · Институт энергетики · По поступлению в магистратуру",
@@ -5105,17 +5105,17 @@
         }
       ],
       "baseline": 24,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='school.spbstu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='school.spbstu.ru', port=443) at 0x7f14f0e79670>, 'Connection to school.spbstu.ru timed out. (conn",
       "last": "2026-12-15T17:26:49+03:00",
       "new": 0,
       "changed": 0
     },
     "guap": {
-      "status": "Требует проверки",
-      "count": 6,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 15,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='guap.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='guap.ru', port=443) at 0x7f14f318b500>, 'Connection to guap.ru timed out. (connect timeout=18)'))",
       "last": "2026-12-14T21:00:18+03:00",
       "new": 0,
       "changed": 0
@@ -5125,7 +5125,7 @@
       "count": 0,
       "notices": [],
       "baseline": 1,
-      "error": "HTTPSConnectionPool(host='priem.sut.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))",
+      "error": "HTTPSConnectionPool(host='priem.sut.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ProtocolError('Connection aborted.', BrokenPipeError(32, 'Broken pipe')))",
       "last": null,
       "new": 0,
       "changed": 0
@@ -5141,18 +5141,18 @@
       "changed": 0
     },
     "gasu": {
-      "status": "Работает",
-      "count": 14,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 14,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.spbgasu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.spbgasu.ru', port=443) at 0x7f14f0c43b90>, 'Connection to www.spbgasu.ru timed out. (connect ti",
       "last": "2026-12-15T17:26:49+03:00",
-      "new": 14,
+      "new": 0,
       "changed": 0
     },
     "sutd": {
-      "status": "Работает",
-      "count": 1,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [
         {
           "title": "Приглашаем на День открытых дверей в Университет ПРОМТЕХДИЗАЙН",
@@ -5161,17 +5161,17 @@
         }
       ],
       "baseline": 1,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='prouniver.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='prouniver.ru', port=443) at 0x7f14f0928a10>, 'Connection to prouniver.ru timed out. (connect timeout=",
       "last": "2026-12-15T17:26:49+03:00",
       "new": 0,
       "changed": 0
     },
     "herzen": {
-      "status": "Работает",
-      "count": 1,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 1,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.herzen.spb.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.herzen.spb.ru', port=443) at 0x7f14f0928bf0>, 'Connection to www.herzen.spb.ru timed out. (c",
       "last": "2026-12-15T17:26:49+03:00",
       "new": 0,
       "changed": 0
@@ -5182,7 +5182,7 @@
       "notices": [],
       "baseline": 1,
       "error": "",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:12:09+03:00",
       "new": 0,
       "changed": 0
     },
@@ -5198,12 +5198,12 @@
       ],
       "baseline": 0,
       "error": "",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:12:09+03:00",
       "new": 0,
       "changed": 0
     },
     "ranepa": {
-      "status": "Работает",
+      "status": "Ошибка",
       "count": 0,
       "notices": [
         {
@@ -5213,17 +5213,17 @@
         }
       ],
       "baseline": 0,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='priem.spb.ranepa.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='priem.spb.ranepa.ru', port=443) at 0x7f14f0928e00>, 'Connection to priem.spb.ranepa.ru timed o",
       "last": "2026-12-15T17:26:49+03:00",
       "new": 0,
       "changed": 0
     },
     "gup": {
-      "status": "Работает",
-      "count": 4,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 4,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.gup.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.gup.ru', port=443) at 0x7f14f09299a0>, 'Connection to www.gup.ru timed out. (connect timeout=18)'))",
       "last": "2026-12-15T17:26:49+03:00",
       "new": 0,
       "changed": 0
@@ -5250,14 +5250,14 @@
       ],
       "baseline": 0,
       "error": "",
-      "last": "2026-12-15T17:26:49+03:00",
+      "last": "2026-12-16T10:12:18+03:00",
       "new": 0,
       "changed": 0
     }
   },
-  "run": "2026-12-15T17:26:20+03:00",
-  "seconds": 29.2,
-  "success": "2026-12-15T17:26:49+03:00",
+  "run": "2026-12-16T10:10:20+03:00",
+  "seconds": 117.8,
+  "success": "2026-12-16T10:12:18+03:00",
   "archive": [
     "ac6bedf0968fbba1",
     "06c9424d6fe85049",
