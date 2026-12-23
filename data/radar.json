@@ -2218,7 +2218,7 @@
       "name": "ЛЭТИ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:27:11+03:00",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:13+03:00",
       "changed": "2026-12-13T21:27:11+03:00",
       "status": "Предстоящее",
       "date": "2026-10-25",
@@ -2243,7 +2243,7 @@
       "name": "ЛЭТИ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:27:11+03:00",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:13+03:00",
       "changed": "2026-12-13T21:27:11+03:00",
       "status": "Предстоящее",
       "date": "2025-04-05",
@@ -2268,7 +2268,7 @@
       "name": "ВШЭ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:27:40+03:00",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:14+03:00",
       "changed": "2026-12-13T21:27:40+03:00",
       "status": "Предстоящее",
       "date": "2027-01-30",
@@ -3793,7 +3793,7 @@
       "name": "ПГУПС",
       "timezone": "Europe/Moscow",
       "first": "2026-12-13T21:50:39+03:00",
-      "last": "2026-12-23T21:12:35+03:00",
+      "last": "2026-12-24T02:32:23+03:00",
       "changed": "2026-12-13T21:50:39+03:00",
       "status": "Предстоящее",
       "date": "2026-11-15",
@@ -4193,7 +4193,7 @@
       "name": "ВШЭ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-17T17:37:27+03:00",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:14+03:00",
       "changed": "2026-12-17T17:37:27+03:00",
       "status": "Предстоящее",
       "date": "2027-01-23",
@@ -4218,7 +4218,7 @@
       "name": "ВШЭ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-18T13:02:19+03:00",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:14+03:00",
       "changed": "2026-12-18T13:02:19+03:00",
       "status": "Предстоящее",
       "date": "2027-01-21",
@@ -4243,7 +4243,7 @@
       "name": "ВШЭ",
       "timezone": "Europe/Moscow",
       "first": "2026-12-18T19:29:41+03:00",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:14+03:00",
       "changed": "2026-12-18T19:29:41+03:00",
       "status": "Предстоящее",
       "date": "2027-01-24",
@@ -5129,41 +5129,41 @@
   ],
   "reports": {
     "itmo": {
-      "status": "Требует проверки",
-      "count": 1,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 3,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='abit.itmo.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='abit.itmo.ru', port=443) at 0x7f3463e25010>, 'Connection to abit.itmo.ru timed out. (connect timeout=",
       "last": "2026-12-20T16:46:23+03:00",
       "new": 0,
-      "changed": 1
+      "changed": 0
     },
     "spmi": {
-      "status": "Работает",
-      "count": 27,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 27,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='priem.spmi.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='priem.spmi.ru', port=443) at 0x7f3463e25370>, 'Connection to priem.spmi.ru timed out. (connect timeo",
       "last": "2026-12-23T21:12:21+03:00",
       "new": 0,
       "changed": 0
     },
     "smtu": {
-      "status": "Работает",
-      "count": 24,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 24,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.smtu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.smtu.ru', port=443) at 0x7f3463e251c0>, 'Connection to www.smtu.ru timed out. (connect timeout=18)",
       "last": "2026-12-23T21:12:29+03:00",
       "new": 0,
       "changed": 0
     },
     "spbu": {
-      "status": "Работает",
-      "count": 34,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 34,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='abiturient.spbu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='abiturient.spbu.ru', port=443) at 0x7f3463e25550>, 'Connection to abiturient.spbu.ru timed out.",
       "last": "2026-12-23T21:12:29+03:00",
       "new": 0,
       "changed": 0
@@ -5180,7 +5180,7 @@
       ],
       "baseline": 2,
       "error": "",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:13+03:00",
       "new": 0,
       "changed": 0
     },
@@ -5190,13 +5190,13 @@
       "notices": [],
       "baseline": 4,
       "error": "",
-      "last": "2026-12-23T21:12:29+03:00",
+      "last": "2026-12-24T02:31:14+03:00",
       "new": 0,
       "changed": 0
     },
     "spbpu": {
-      "status": "Работает",
-      "count": 24,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [
         {
           "title": "День открытых дверей · Институт энергетики · По поступлению в магистратуру",
@@ -5205,17 +5205,17 @@
         }
       ],
       "baseline": 24,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='school.spbstu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='school.spbstu.ru', port=443) at 0x7f3464fe6ea0>, 'Connection to school.spbstu.ru timed out. (conn",
       "last": "2026-12-23T21:12:29+03:00",
       "new": 0,
       "changed": 0
     },
     "guap": {
-      "status": "Требует проверки",
-      "count": 6,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 15,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='guap.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='guap.ru', port=443) at 0x7f3464fe7cb0>, 'Connection to guap.ru timed out. (connect timeout=18)'))",
       "last": "2026-12-14T21:00:18+03:00",
       "new": 0,
       "changed": 0
@@ -5225,7 +5225,7 @@
       "count": 0,
       "notices": [],
       "baseline": 1,
-      "error": "HTTPSConnectionPool(host='priem.sut.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ProtocolError('Connection aborted.', RemoteDisconnected('Remote end closed connection without response')))",
+      "error": "HTTPSConnectionPool(host='priem.sut.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ProtocolError('Connection aborted.', BrokenPipeError(32, 'Broken pipe')))",
       "last": null,
       "new": 0,
       "changed": 0
@@ -5241,18 +5241,18 @@
       "changed": 0
     },
     "gasu": {
-      "status": "Работает",
-      "count": 14,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 14,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.spbgasu.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.spbgasu.ru', port=443) at 0x7f3464fe7b60>, 'Connection to www.spbgasu.ru timed out. (connect ti",
       "last": "2026-12-23T21:12:31+03:00",
       "new": 0,
       "changed": 0
     },
     "sutd": {
-      "status": "Работает",
-      "count": 1,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [
         {
           "title": "Приглашаем на День открытых дверей в Университет ПРОМТЕХДИЗАЙН",
@@ -5261,17 +5261,17 @@
         }
       ],
       "baseline": 1,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='prouniver.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='prouniver.ru', port=443) at 0x7f3463e27d10>, 'Connection to prouniver.ru timed out. (connect timeout=",
       "last": "2026-12-23T21:12:35+03:00",
       "new": 0,
       "changed": 0
     },
     "herzen": {
-      "status": "Работает",
-      "count": 1,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 1,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.herzen.spb.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.herzen.spb.ru', port=443) at 0x7f3464fe7b30>, 'Connection to www.herzen.spb.ru timed out. (c",
       "last": "2026-12-23T21:12:35+03:00",
       "new": 0,
       "changed": 0
@@ -5282,12 +5282,12 @@
       "notices": [],
       "baseline": 1,
       "error": "",
-      "last": "2026-12-23T21:12:35+03:00",
+      "last": "2026-12-24T02:32:23+03:00",
       "new": 0,
       "changed": 0
     },
     "guga": {
-      "status": "Требует проверки",
+      "status": "Ошибка",
       "count": 0,
       "notices": [
         {
@@ -5297,13 +5297,13 @@
         }
       ],
       "baseline": 0,
-      "error": "Нет распознанных записей",
+      "error": "HTTPSConnectionPool(host='spbguga.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ReadTimeoutError(\"HTTPSConnectionPool(host='spbguga.ru', port=443): Read timed out. (read timeout=18)\"))",
       "last": "2026-12-23T13:53:19+03:00",
       "new": 0,
       "changed": 0
     },
     "ranepa": {
-      "status": "Работает",
+      "status": "Ошибка",
       "count": 0,
       "notices": [
         {
@@ -5313,17 +5313,17 @@
         }
       ],
       "baseline": 0,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='priem.spb.ranepa.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='priem.spb.ranepa.ru', port=443) at 0x7f34608a78c0>, 'Connection to priem.spb.ranepa.ru timed o",
       "last": "2026-12-23T21:12:35+03:00",
       "new": 0,
       "changed": 0
     },
     "gup": {
-      "status": "Работает",
-      "count": 4,
+      "status": "Ошибка",
+      "count": 0,
       "notices": [],
       "baseline": 4,
-      "error": "",
+      "error": "HTTPSConnectionPool(host='www.gup.ru', port=443): Max retries exceeded with url: /robots.txt (Caused by ConnectTimeoutError(<HTTPSConnection(host='www.gup.ru', port=443) at 0x7f34608d05c0>, 'Connection to www.gup.ru timed out. (connect timeout=18)'))",
       "last": "2026-12-23T21:12:40+03:00",
       "new": 0,
       "changed": 0
@@ -5350,14 +5350,14 @@
       ],
       "baseline": 0,
       "error": "",
-      "last": "2026-12-23T21:12:40+03:00",
+      "last": "2026-12-24T02:32:48+03:00",
       "new": 0,
       "changed": 0
     }
   },
-  "run": "2026-12-23T21:12:18+03:00",
-  "seconds": 22.1,
-  "success": "2026-12-23T21:12:40+03:00",
+  "run": "2026-12-24T02:30:34+03:00",
+  "seconds": 133.9,
+  "success": "2026-12-24T02:32:48+03:00",
   "archive": [
     "d156ed6ee39fa336",
     "0a84de287fc57218",
